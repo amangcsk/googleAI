@@ -31,6 +31,12 @@
 - 브라우저에서 `index.html` 또는 `gemini.html`을 바로 열어보세요!
 - 로컬 웹 서버 실행: `npx serve .`
 
-## 🌐 무료 출판 (웹 호스팅) 방법
-- **GitHub Pages**: GitHub 저장소에 올린 후 [Settings] -> [Pages]에서 Branch를 `main`으로 선택하면 무료 배포 완료!
-- **Vercel / Netlify**: 저장소 연동 후 클릭 한 번으로 배포 완료!
+## 🌐 사이트 바로가기 (배포 주소)
+- **공식 웹사이트**: **https://amangcsk.github.io/googleAI/**
+- **제미나이 특별 교실**: **https://amangcsk.github.io/googleAI/gemini.html**
+
+## 🌐 무료 출판 (GitHub Pages 활성화) 방법
+1. GitHub 저장소의 **[Settings]** 탭으로 이동합니다.
+2. 좌측 메뉴의 **[Pages]**를 클릭합니다.
+3. **Build and deployment** 항목의 Branch를 `main`으로 선택하고 **[Save]**를 누르면 배포 완료!
+
