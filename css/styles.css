@@ -1,0 +1,210 @@
+/* ==========================================================================
+   Google AI Learning Hub - Modern Glassmorphism & Cybernetic UI
+   ========================================================================== */
+
+:root {
+  /* Default: Google Clean / Gemini Gradient */
+  --primary-gradient: linear-gradient(135deg, #1a73e8 0%, #8ab4f8 50%, #8b5cf6 100%);
+  --google-blue: #4285F4;
+  --google-red: #EA4335;
+  --google-yellow: #FBBC05;
+  --google-green: #34A853;
+  --bg-gradient: radial-gradient(at 0% 0%, rgba(219, 234, 254, 0.75) 0px, transparent 50%),
+                 radial-gradient(at 100% 0%, rgba(243, 232, 255, 0.75) 0px, transparent 50%),
+                 radial-gradient(at 50% 100%, rgba(220, 252, 231, 0.6) 0px, transparent 50%),
+                 #f8fafc;
+  --card-bg: rgba(255, 255, 255, 0.82);
+  --card-border: rgba(255, 255, 255, 0.95);
+  --card-shadow: 0 12px 32px -4px rgba(66, 133, 244, 0.08), 0 6px 12px -4px rgba(139, 92, 246, 0.04);
+  --accent-color: #4285F4;
+}
+
+body[data-theme="gemini-dark"] {
+  --primary-gradient: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+  --bg-gradient: radial-gradient(at 0% 0%, rgba(30, 27, 75, 0.8) 0px, transparent 50%),
+                 radial-gradient(at 100% 0%, rgba(24, 24, 27, 0.85) 0px, transparent 50%),
+                 radial-gradient(at 50% 100%, rgba(15, 23, 42, 0.9) 0px, transparent 50%),
+                 #090d16;
+  --card-bg: rgba(17, 24, 39, 0.85);
+  --card-border: rgba(55, 65, 81, 0.7);
+  --card-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.6);
+  --accent-color: #818cf8;
+  color: #f1f5f9;
+}
+body[data-theme="gemini-dark"] .text-slate-900 {
+  color: #f8fafc !important;
+}
+body[data-theme="gemini-dark"] .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+body[data-theme="gemini-dark"] .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+body[data-theme="gemini-dark"] .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+body[data-theme="gemini-dark"] .text-slate-500 {
+  color: #94a3b8 !important;
+}
+body[data-theme="gemini-dark"] .bg-white\/80,
+body[data-theme="gemini-dark"] .bg-white\/90,
+body[data-theme="gemini-dark"] .bg-white\/70,
+body[data-theme="gemini-dark"] .bg-white\/60,
+body[data-theme="gemini-dark"] .bg-white {
+  background-color: rgba(30, 41, 59, 0.75) !important;
+  border-color: rgba(71, 85, 105, 0.6) !important;
+}
+body[data-theme="gemini-dark"] .bg-slate-100,
+body[data-theme="gemini-dark"] .bg-slate-100\/80,
+body[data-theme="gemini-dark"] .bg-slate-100\/90 {
+  background-color: rgba(51, 65, 85, 0.6) !important;
+  color: #cbd5e1 !important;
+}
+body[data-theme="gemini-dark"] header {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  border-color: rgba(51, 65, 85, 0.6) !important;
+}
+body[data-theme="gemini-dark"] footer {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+  border-color: rgba(51, 65, 85, 0.6) !important;
+}
+
+body[data-theme="emerald"] {
+  --primary-gradient: linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #3b82f6 100%);
+  --bg-gradient: radial-gradient(at 0% 0%, rgba(209, 250, 229, 0.75) 0px, transparent 50%),
+                 radial-gradient(at 100% 0%, rgba(207, 250, 254, 0.75) 0px, transparent 50%),
+                 radial-gradient(at 50% 100%, rgba(224, 242, 254, 0.5) 0px, transparent 50%),
+                 #f7fdfa;
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-border: rgba(255, 255, 255, 0.95);
+  --card-shadow: 0 10px 30px -5px rgba(16, 185, 129, 0.08);
+  --accent-color: #10b981;
+}
+
+body[data-theme="coral"] {
+  --primary-gradient: linear-gradient(135deg, #f97316 0%, #fb7185 50%, #f43f5e 100%);
+  --bg-gradient: radial-gradient(at 0% 0%, rgba(254, 243, 199, 0.75) 0px, transparent 50%),
+                 radial-gradient(at 100% 0%, rgba(255, 228, 230, 0.75) 0px, transparent 50%),
+                 radial-gradient(at 50% 100%, rgba(254, 215, 170, 0.5) 0px, transparent 50%),
+                 #fffbf8;
+  --card-bg: rgba(255, 255, 255, 0.85);
+  --card-border: rgba(255, 255, 255, 0.95);
+  --card-shadow: 0 10px 30px -5px rgba(244, 63, 94, 0.08);
+  --accent-color: #f43f5e;
+}
+
+body {
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  transition: background 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: 'Pretendard', sans-serif;
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.glass-card-hover {
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.glass-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 36px -8px rgba(66, 133, 244, 0.16);
+  border-color: rgba(255, 255, 255, 1);
+}
+
+/* Gradients & Buttons */
+.text-gradient {
+  background: var(--primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.btn-gradient {
+  background: var(--primary-gradient);
+  color: white;
+  box-shadow: 0 4px 14px rgba(66, 133, 244, 0.3);
+  transition: all 0.25s ease;
+}
+.btn-gradient:hover {
+  opacity: 0.93;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(66, 133, 244, 0.42);
+}
+
+/* Four Color Google Bar */
+.google-accent-bar {
+  display: flex;
+  height: 4px;
+  width: 100%;
+}
+.google-accent-bar .bar-blue { background-color: var(--google-blue); flex: 1; }
+.google-accent-bar .bar-red { background-color: var(--google-red); flex: 1; }
+.google-accent-bar .bar-yellow { background-color: var(--google-yellow); flex: 1; }
+.google-accent-bar .bar-green { background-color: var(--google-green); flex: 1; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.7);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.9);
+}
+
+/* Interactive Canvas Background */
+#antigravity-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Floating Badges */
+.bubble-tag {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+/* Mini Game Canvas */
+#space-dodge-canvas {
+  background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+  border-radius: 1.5rem;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+  touch-action: none;
+}
+
+/* Zen Pulse Circle */
+#zen-circle {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(56, 189, 248, 0.1) 100%);
+  border: 2px solid rgba(99, 102, 241, 0.35);
+  box-shadow: 0 0 35px rgba(99, 102, 241, 0.2);
+}
+
+/* Accessibility: Large Readable Text for Seniors */
+body.large-text {
+  font-size: 1.15rem;
+}
+body.large-text h1 { font-size: 2.75rem !important; }
+body.large-text h2 { font-size: 2.25rem !important; }
+body.large-text h3 { font-size: 1.45rem !important; }
+body.large-text p, body.large-text li { font-size: 1.1rem !important; line-height: 1.8 !important; }
+body.large-text button, body.large-text a { font-size: 0.95rem !important; }
+

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google AI Learning Hub ✦ 구글 인공지능 마스터 & 힐링 스페이스</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234285F4'><path d='M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z'/></svg>">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Pretendard / Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- Modular Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'Plus Jakarta Sans', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            googleBlue: '#4285F4',
+            googleRed: '#EA4335',
+            googleYellow: '#FBBC05',
+            googleGreen: '#34A853',
+          },
+          animation: {
+            'float-slow': 'float 6s ease-in-out infinite',
+            'float-medium': 'float 4.5s ease-in-out infinite reverse',
+            'pulse-subtle': 'pulseSubtle 3s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-12px)' },
+            },
+            pulseSubtle: {
+              '0%, 100%': { opacity: '0.9', transform: 'scale(1)' },
+              '50%': { opacity: '1', transform: 'scale(1.03)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-indigo-500/20 selection:text-indigo-900 relative overflow-x-hidden" data-theme="google-clean">
+
+  <!-- Interactive Canvas for Floating Particles -->
+  <canvas id="antigravity-canvas"></canvas>
+
+  <!-- Notification Toast Container -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 px-5 py-3.5 bg-slate-900/90 backdrop-blur-md text-white rounded-2xl shadow-2xl text-sm font-medium border border-slate-700/50">
+    <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+      <i data-lucide="check" class="w-4 h-4"></i>
+    </div>
+    <span id="toast-message">알림 메시지</span>
+  </div>
+
+  <!-- Page Wrapper -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- Google 4-Color Accent Top Bar -->
+    <div class="google-accent-bar">
+      <div class="bar-blue"></div>
+      <div class="bar-red"></div>
+      <div class="bar-yellow"></div>
+      <div class="bar-green"></div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/75 border-b border-slate-200/60 transition-colors duration-300">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between py-3.5">
+        
+        <!-- Logo & Brand Identity -->
+        <a href="#" class="flex items-center gap-3.5 group">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-blue-400/30 group-hover:scale-105 transition-transform">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xl font-extrabold tracking-tight text-slate-900">Google AI Hub</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1 animate-ping"></span>
+                Gemini & Gemma
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium">학습 · 프롬프트 랩 · 리프레시 쉼터 & 앱 스토어</p>
+          </div>
+        </a>
+
+        <!-- Navigation Links (Anchors) -->
+        <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100/70 p-1 rounded-2xl border border-slate-200/60">
+          <a href="gemini.html" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold transition-all flex items-center gap-1.5 shadow-sm hover:opacity-90">
+            <span>✨ 제미나이 전용 교실</span>
+          </a>
+          <a href="#learning" class="px-3.5 py-1.5 rounded-xl hover:text-slate-900 hover:bg-white transition-all flex items-center gap-1.5">
+            <i data-lucide="book-open" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>AI 학습관</span>
+          </a>
+          <a href="#lab" class="px-3.5 py-1.5 rounded-xl hover:text-slate-900 hover:bg-white transition-all flex items-center gap-1.5">
+            <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-purple-600"></i>
+            <span>프롬프트 & 퀴즈</span>
+          </a>
+          <a href="#relax" class="px-3.5 py-1.5 rounded-xl hover:text-slate-900 hover:bg-white transition-all flex items-center gap-1.5">
+            <i data-lucide="coffee" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span>리프레시 쉼터</span>
+          </a>
+          <a href="#appstore" class="px-3.5 py-1.5 rounded-xl hover:text-slate-900 hover:bg-white transition-all flex items-center gap-1.5">
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>내 앱 보관함</span>
+          </a>
+        </nav>
+
+        <!-- Right Controls: Themes, Sound & Clock -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- Font Size Toggle for Accessibility -->
+          <button id="main-font-size-btn" onclick="toggleMainFontSize()" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold border border-blue-200 flex items-center gap-1 transition-all" title="글자 크기 키우기/줄이기">
+            <span>🔍 글자 크게</span>
+          </button>
+          
+          <!-- Theme Switcher -->
+          <div class="hidden sm:flex items-center gap-1.5 bg-white/80 p-1.5 rounded-full border border-slate-200/80 shadow-xs">
+            <span class="text-[11px] text-slate-400 px-1.5 font-medium">테마:</span>
+            <button data-action="set-theme" data-theme="google-clean" title="구글 클린 (기본)" class="w-5 h-5 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-500 hover:scale-110 transition-transform"></button>
+            <button data-action="set-theme" data-theme="gemini-dark" title="제미나이 딥 다크" class="w-5 h-5 rounded-full bg-slate-900 border border-slate-600 hover:scale-110 transition-transform"></button>
+            <button data-action="set-theme" data-theme="coral" title="선셋 코랄" class="w-5 h-5 rounded-full bg-gradient-to-tr from-amber-400 to-rose-500 hover:scale-110 transition-transform"></button>
+            <button data-action="set-theme" data-theme="emerald" title="스프링 에메랄드" class="w-5 h-5 rounded-full bg-gradient-to-tr from-teal-400 to-emerald-500 hover:scale-110 transition-transform"></button>
+          </div>
+
+          <!-- Sound Toggle -->
+          <button data-action="toggle-sound" id="sound-btn" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white/80 hover:bg-white rounded-xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all active:scale-95" title="효과음 켜기/끄기">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-text" class="hidden sm:inline">효과음 ON</span>
+          </button>
+
+          <!-- Confetti Button -->
+          <button data-action="confetti" class="p-2 sm:px-3 sm:py-2 text-xs font-semibold text-slate-700 bg-white/80 hover:bg-white rounded-xl border border-slate-200/80 shadow-xs hover:shadow-md transition-all active:scale-95" title="응원 폭죽">
+            <span>🎉</span>
+          </button>
+
+          <!-- Real-time Clock -->
+          <div id="live-clock" class="text-xs font-mono font-medium text-slate-500 bg-slate-100/70 px-2.5 py-1.5 rounded-lg border border-slate-200/60 hidden lg:block">
+            00:00:00
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-16">
+
+      <!-- HERO BANNER: Vision, Introduction & Quick Stats -->
+      <section class="relative rounded-3xl p-8 sm:p-12 glass-card overflow-hidden border border-white/90">
+        
+        <!-- Ambient Glowing Orbs -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-300/30 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-purple-300/30 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-3xl space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bubble-tag text-xs font-bold text-blue-700 shadow-xs">
+            <span class="flex h-2 w-2 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
+            </span>
+            Google AI 생태계 학습 & 힐링 플레이스페이스
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+            구글 AI의 모든 것, <br/>
+            <span class="text-gradient">배우고 즐기며 완성하다.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 font-normal leading-relaxed">
+            <strong class="text-blue-600 font-semibold">Gemini</strong>, <strong class="text-sky-600 font-semibold">AI Studio</strong>, <strong class="text-violet-600 font-semibold">Flow</strong>, <strong class="text-indigo-600 font-semibold">AGY</strong>, <strong class="text-emerald-600 font-semibold">Gemma</strong>, <strong class="text-amber-600 font-semibold">OPAL</strong>, <strong class="text-orange-600 font-semibold">Firebase</strong>, 그리고 <strong class="text-teal-600 font-semibold">NotebookLM</strong>까지 구글의 8대 핵심 AI 생태계를 한곳에서 학습하세요. <br class="hidden sm:inline">
+            학습 중 머리가 무거워지면 내장된 <strong class="text-purple-600 font-semibold">미니 게임과 멍때리기 앱</strong>으로 쉬어가고, <br class="hidden sm:inline">
+            내가 원하는 유용한 사이트를 <strong class="text-slate-800 font-semibold">직접 앱으로 등록</strong>하여 나만의 AI 워크스페이스를 완성할 수 있습니다!
+          </p>
+
+          <!-- Quick Navigation Actions -->
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <a href="#learning" class="btn-gradient px-6 py-3 rounded-2xl text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+              <span>Google AI 트랙 시작</span>
+            </a>
+            <a href="#relax" class="px-5 py-3 rounded-2xl text-sm font-semibold text-slate-700 bg-white/90 hover:bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all flex items-center gap-2">
+              <i data-lucide="gamepad-2" class="w-4 h-4 text-purple-600"></i>
+              <span>지루함 탈출 미니앱</span>
+            </a>
+            <button data-action="open-add-app-modal" class="px-5 py-3 rounded-2xl text-sm font-semibold text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200 shadow-xs hover:shadow-md transition-all flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>새 앱 추가하기</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Mascot / Interactive 3D Card -->
+        <div class="hidden md:flex absolute right-6 lg:right-12 top-1/2 -translate-y-1/2 items-center justify-center">
+          <div class="relative w-72 h-72 flex items-center justify-center">
+            
+            <div class="absolute inset-0 bg-gradient-to-tr from-blue-400/20 via-indigo-400/20 to-purple-400/20 rounded-full blur-2xl animate-pulse-subtle"></div>
+            
+            <div class="relative w-64 h-64 rounded-3xl overflow-hidden shadow-2xl border-2 border-white/95 animate-float-slow backdrop-blur-md group cursor-pointer" onclick="window.GoogleAIHub && window.GoogleAIHub.App && window.GoogleAIHub.App.triggerConfetti(true)">
+              <img src="assets/hero-coder.jpg" alt="AI 코더 마스코트" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent flex items-end p-4">
+                <div>
+                  <div class="text-white text-xs font-bold flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>AI Learning Companion</span>
+                  </div>
+                  <p class="text-[11px] text-slate-200">클릭하여 축하 폭죽 터뜨리기 🎉</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Floating Satellite Badge 1 -->
+            <div class="absolute -top-2 left-0 bubble-tag px-3 py-1.5 rounded-2xl text-xs font-semibold text-slate-700 shadow-lg flex items-center gap-1.5 animate-float-medium z-20 pointer-events-none">
+              <span class="text-blue-500 font-bold">✦</span> Gemini 2.0 & AGY
+            </div>
+
+            <!-- Floating Satellite Badge 2 -->
+            <div class="absolute -bottom-2 right-0 bubble-tag px-3 py-1.5 rounded-2xl text-xs font-semibold text-slate-700 shadow-lg flex items-center gap-1.5 animate-float-slow z-20 pointer-events-none">
+              <span class="text-teal-500 font-bold">🎙️</span> NotebookLM 팟캐스트
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- GEMINI SPECIAL SPOTLIGHT BANNER (Youth & Seniors Special) -->
+      <section class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-blue-400/40 bg-gradient-to-r from-blue-600/10 via-indigo-600/10 to-purple-600/10 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 text-center md:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">
+              <span>🌟</span> AI가 처음이신가요? 70대 어르신 & 10대 청소년을 위한 특별 눈높이 교실
+            </div>
+            <h3 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+              "제미나이(Gemini)는 따로 마련된 전용 실습 교실에서 차근차근 배워보세요!"
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+              어려운 용어 없이 시원시원한 큰 글씨와 쉬운 비유로 설명합니다. 스마트폰으로 길가에 핀 꽃 사진 찍어 물어보기, 건강 밥상 레시피, 손주 안부 편지 쓰기까지 10분 만에 따라하실 수 있습니다.
+            </p>
+          </div>
+          <a href="gemini.html" class="btn-gradient px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold shadow-xl hover:scale-105 transition-transform flex items-center gap-2 shrink-0">
+            <span>제미나이 전용 실습 교실 입장</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </a>
+        </div>
+      </section>
+
+      <!-- SECTION 1: GOOGLE AI LEARNING HUB -->
+      <section id="learning" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              Curated Curriculum
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Google AI 핵심 커리큘럼 8선</h2>
+            <p class="text-sm text-slate-500 mt-1">청소년 & 70대 어르신도 이해하기 쉬운 비유와 유튜브 교육 강좌 영상 지원!</p>
+          </div>
+
+          <!-- Overall Learning Progress Gauge -->
+          <div class="glass-card px-4 py-3 rounded-2xl border border-white/80 shadow-xs flex items-center gap-3.5">
+            <div>
+              <div class="text-[11px] font-semibold text-slate-400 uppercase">내 학습 진도율</div>
+              <div id="learning-progress-count" class="text-sm font-bold text-indigo-600">0 / 8 트랙 (0%)</div>
+            </div>
+            <div class="w-24 bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div id="learning-progress-bar" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Core Learning Track Cards Grid (Populated via JS) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="learning-tracks-grid"></div>
+      </section>
+
+      <!-- SECTION 2: INTERACTIVE PROMPT LAB & DAILY AI QUIZ -->
+      <section id="lab" class="space-y-8">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-600 uppercase tracking-wider mb-1">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            Interactive Sandbox
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">프롬프트 랩 & 데일리 AI 퀴즈</h2>
+          <p class="text-sm text-slate-500 mt-1">시스템 프롬프트를 시뮬레이션하고 매일 새로운 AI 지식 퀴즈로 역량을 점검하세요.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          <!-- Left: Prompt Playground (7 Cols) -->
+          <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-7 space-y-5 border border-white/90">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-bold">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900">Gemini 프롬프트 시뮬레이터</h3>
+                  <p class="text-xs text-slate-400">시스템 인스트럭션과 사용자 프롬프트 테스트</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preset Template Chips -->
+            <div>
+              <span class="text-xs font-medium text-slate-500 block mb-2">프롬프트 프리셋 불러오기:</span>
+              <div id="prompt-template-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- System Instruction Input -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                <span>System Instruction (역할 및 지침 설정)</span>
+                <span class="text-[10px] text-indigo-500 font-normal">Gemini 동작 원칙 정의</span>
+              </label>
+              <textarea id="prompt-system" rows="2" class="w-full p-3 rounded-2xl text-xs bg-white/90 border border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-purple-400/50 focus:border-purple-400 placeholder:text-slate-400 resize-none font-sans leading-relaxed"></textarea>
+            </div>
+
+            <!-- User Prompt Input -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-700">User Prompt (질문 및 요청 입력)</label>
+              <textarea id="prompt-user" rows="3" class="w-full p-3 rounded-2xl text-xs bg-white/90 border border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-purple-400/50 focus:border-purple-400 placeholder:text-slate-400 resize-none font-sans leading-relaxed"></textarea>
+            </div>
+
+            <!-- Parameters & Run Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-500 font-medium">Temperature:</span>
+                <input type="range" id="prompt-temp" min="0" max="1" step="0.1" value="0.3" class="w-28 accent-indigo-600 cursor-pointer">
+                <span id="temp-val" class="text-xs font-mono font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">0.3</span>
+              </div>
+
+              <button data-action="run-prompt" id="run-prompt-btn" class="btn-gradient px-5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Gemini 시뮬레이션 실행</span>
+              </button>
+            </div>
+
+            <!-- Output Box -->
+            <div class="space-y-2 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="terminal" class="w-3.5 h-3.5 text-indigo-500"></i>
+                  <span>Gemini 추론 결과</span>
+                </span>
+                <button data-action="copy-prompt-result" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  <span>결과 복사</span>
+                </button>
+              </div>
+              <div id="prompt-output" class="p-4 rounded-2xl bg-white/80 border border-slate-200/80 min-h-[140px] text-xs text-slate-700 overflow-y-auto max-h-80 leading-relaxed shadow-xs">
+                <div class="text-slate-400 flex flex-col items-center justify-center h-32 space-y-2">
+                  <i data-lucide="sparkles" class="w-6 h-6 text-indigo-300"></i>
+                  <p>상단의 [Gemini 시뮬레이션 실행] 버튼을 눌러보세요.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Daily AI Knowledge Quiz (5 Cols) -->
+          <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-7 space-y-5 border border-white/90 flex flex-col justify-between" id="quiz-box">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">데일리 AI 지식 퀴즈</h3>
+                    <p class="text-xs text-slate-400">구글 AI 상식 레벨업 챌린지</p>
+                  </div>
+                </div>
+
+                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-xl border border-blue-200">
+                  <span id="quiz-index">1</span> / <span id="quiz-total">5</span>
+                </span>
+              </div>
+
+              <!-- Question Text -->
+              <p id="quiz-question" class="text-sm font-semibold text-slate-800 leading-relaxed mb-4 min-h-[48px]">
+                질문을 불러오는 중입니다...
+              </p>
+
+              <!-- Option Buttons Container -->
+              <div id="quiz-options" class="space-y-2.5 mb-4"></div>
+
+              <!-- Answer Feedback & Explanation -->
+              <div id="quiz-feedback" class="hidden mb-4"></div>
+            </div>
+
+            <!-- Next Question Action -->
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[11px] text-slate-400">* 정답 선택 시 바로 해설이 제공됩니다.</span>
+              <button data-action="next-quiz" id="quiz-next-btn" class="hidden btn-gradient px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                <span>다음 문제</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SECTION 3: REFRESH ZONE & BREAK MINI-APPS -->
+      <section id="relax" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">
+              <i data-lucide="coffee" class="w-4 h-4"></i>
+              Brain Refresh Zone
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">지루함 탈출! 리프레시 쉼터</h2>
+            <p class="text-sm text-slate-500 mt-1">학습하다 지치셨나요? 가벼운 미니게임과 멍때리기 앱으로 뇌에 휴식을 선물하세요.</p>
+          </div>
+
+          <!-- Ambient Sounds Quick Mixer -->
+          <div class="glass-card px-4 py-2.5 rounded-2xl border border-white/80 shadow-xs flex items-center gap-2 self-start sm:self-auto">
+            <span class="text-xs font-bold text-slate-600 mr-1 flex items-center gap-1">
+              <i data-lucide="headphones" class="w-3.5 h-3.5 text-indigo-500"></i>
+              <span>배경 힐링음:</span>
+            </span>
+            <button data-action="toggle-ambient-rain" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/80 hover:bg-sky-50 text-slate-700 border border-slate-200 transition-all flex items-center gap-1">
+              <span>🌧️ 빗소리</span>
+            </button>
+            <button data-action="toggle-ambient-synth" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/80 hover:bg-purple-50 text-slate-700 border border-slate-200 transition-all flex items-center gap-1">
+              <span>🎵 신스 패드</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Break Mini Apps Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+          <!-- Mini App 1: Space Dot Dodge Arcade -->
+          <div class="glass-card rounded-3xl p-5 space-y-4 border border-white/90 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-indigo-600 flex items-center gap-1">
+                  <span>🎮</span> 스페이스 닷 피하기
+                </span>
+                <div class="text-[11px] font-mono text-slate-500">
+                  최고: <strong id="game-high-score" class="text-indigo-600">0</strong>점
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 mb-3">마우스나 방향키로 우주 파편을 피하세요!</p>
+
+              <!-- Game Canvas -->
+              <div class="relative w-full aspect-square max-h-56 rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 flex items-center justify-center">
+                <canvas id="space-dodge-canvas" width="260" height="220" class="w-full h-full block"></canvas>
+              </div>
+
+              <div class="flex items-center justify-between text-xs mt-2 px-1">
+                <span class="text-slate-500">현재 점수: <strong id="game-current-score" class="text-indigo-600 font-bold">0</strong></span>
+                <span class="text-[10px] text-slate-400">마우스 또는 방향키 조작</span>
+              </div>
+            </div>
+
+            <button data-action="start-space-game" id="game-start-btn" class="btn-gradient w-full py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>게임 시작 🚀</span>
+            </button>
+          </div>
+
+          <!-- Mini App 2: Zen Mindfulness Breather -->
+          <div class="glass-card rounded-3xl p-5 space-y-4 border border-white/90 flex flex-col justify-between text-center">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-teal-600 flex items-center gap-1">
+                  <span>🧘</span> 2분 마인드풀 호흡
+                </span>
+                <span id="zen-time" class="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">2:00</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-4">박스 호흡법으로 잡념을 비우고 뇌를 쉬어보세요.</p>
+
+              <!-- Zen Circle Animation -->
+              <div class="w-full aspect-square max-h-48 flex items-center justify-center relative my-2">
+                <div id="zen-circle" class="w-36 h-36 flex items-center justify-center transition-all duration-1000 transform">
+                  <div class="w-20 h-20 rounded-full bg-white/70 shadow-inner flex items-center justify-center">
+                    <span class="text-2xl animate-pulse">🌿</span>
+                  </div>
+                </div>
+              </div>
+
+              <p id="zen-phase-text" class="text-xs font-bold text-slate-700 min-h-[20px] transition-all">
+                호흡을 준비하세요
+              </p>
+            </div>
+
+            <button data-action="toggle-zen" id="zen-toggle-btn" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-teal-500 hover:bg-teal-600 text-white shadow-md shadow-teal-500/20 transition-all flex items-center justify-center gap-1.5">
+              <span>호흡 시작하기 🧘</span>
+            </button>
+          </div>
+
+          <!-- Mini App 3: AI Speed Typer -->
+          <div class="glass-card rounded-3xl p-5 space-y-4 border border-white/90 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-purple-600 flex items-center gap-1">
+                  <span>⚡</span> AI 용어 스피드 타자
+                </span>
+                <span id="typer-time" class="text-xs font-mono font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded-lg">30s</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-3">AI 필수 핵심 영단어를 빠르게 입력하세요!</p>
+
+              <!-- Target Word Display -->
+              <div class="p-4 rounded-2xl bg-white/80 border border-purple-100 text-center my-3 shadow-xs">
+                <span class="text-[11px] text-slate-400 block mb-1">입력할 단어</span>
+                <span id="typer-target-word" class="text-base sm:text-lg font-black text-indigo-600 font-mono tracking-wide">Ready?</span>
+              </div>
+
+              <!-- Typing Input -->
+              <input type="text" id="typer-input" placeholder="여기에 입력하세요..." disabled class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-400 text-center font-mono disabled:opacity-50">
+
+              <div class="flex items-center justify-between text-xs mt-2 px-1 text-slate-500">
+                <span>성공: <strong id="typer-score" class="text-indigo-600 font-bold">0</strong>개</span>
+                <span>WPM: <strong id="typer-wpm" class="text-purple-600 font-bold">0</strong></span>
+              </div>
+            </div>
+
+            <button data-action="start-typer" id="typer-start-btn" class="w-full py-2.5 rounded-xl text-xs font-semibold bg-purple-600 hover:bg-purple-700 text-white shadow-md shadow-purple-500/20 transition-all flex items-center justify-center gap-1.5">
+              <span>타자 챌린지 시작 ⚡</span>
+            </button>
+          </div>
+
+          <!-- Mini App 4: Pomodoro Focus Timer -->
+          <div class="glass-card rounded-3xl p-5 space-y-4 border border-white/90 flex flex-col justify-between text-center">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-rose-600 flex items-center gap-1">
+                  <span>🍅</span> 뽀모도로 포커스
+                </span>
+                <div class="flex gap-1">
+                  <button data-action="set-pomo-mode" data-mode="work" class="text-[10px] px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 font-bold border border-rose-200">25분</button>
+                  <button data-action="set-pomo-mode" data-mode="break" class="text-[10px] px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-medium">5분 휴식</button>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 mb-4">25분 초집중 후 5분 휴식 루틴을 지켜보세요.</p>
+
+              <!-- Timer Display -->
+              <div class="py-6 my-2">
+                <div id="pomo-display" class="text-4xl font-extrabold text-slate-800 font-mono tracking-tight">
+                  25:00
+                </div>
+                <span class="text-[11px] text-slate-400 mt-1 block">집중 모드 가동 중</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button data-action="toggle-pomo" id="pomo-toggle-btn" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-md shadow-rose-500/20 transition-all">
+                시작하기 ▶️
+              </button>
+              <button data-action="reset-pomo" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all" title="타이머 리셋">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SECTION 4: CUSTOM APP LAUNCHER & STORE -->
+      <section id="appstore" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 uppercase tracking-wider mb-1">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              Custom App Launcher & Store
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">내 앱 보관함 & 앱 추가 센터</h2>
+            <p class="text-sm text-slate-500 mt-1">자주 쓰는 AI 개발 도구, 힐링 게임, 유용한 웹사이트를 직접 등록하고 바로 실행하세요.</p>
+          </div>
+
+          <!-- Controls: Category Filters & Add App Button -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1 bg-white/70 p-1 rounded-2xl border border-slate-200/80 shadow-xs">
+              <button data-action="filter-apps" data-category="all" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-900 text-white transition-all">전체</button>
+              <button data-action="filter-apps" data-category="study" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-xl transition-all">학습 도구</button>
+              <button data-action="filter-apps" data-category="game" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-xl transition-all">미니 게임</button>
+              <button data-action="filter-apps" data-category="relax" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-xl transition-all">휴식/음악</button>
+            </div>
+
+            <button data-action="open-add-app-modal" class="btn-gradient px-4 py-2 rounded-2xl text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>새 앱 추가</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Apps Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5" id="apps-grid"></div>
+
+        <!-- Preset App Recommendations & Quick Adder -->
+        <div class="glass-card rounded-3xl p-6 sm:p-7 space-y-4 border border-white/90">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span>⚡ 추천 원클릭 앱 컬렉션</span>
+                <span class="text-xs text-indigo-500 font-normal">버튼 한 번으로 내 앱 보관함에 바로 담기</span>
+              </h3>
+            </div>
+            <button data-action="reset-default-apps" class="text-xs text-slate-400 hover:text-indigo-600 underline self-start sm:self-auto">
+              기본 추천 앱 복원
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5" id="preset-apps-container"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: DAILY QUESTS & SCRATCHPAD -->
+      <section id="dashboard" class="space-y-6">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 uppercase tracking-wider mb-1">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            Personal Learning Dashboard
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">학습 퀘스트 & 아이디어 스크래치패드</h2>
+          <p class="text-sm text-slate-500 mt-1">오늘의 목표를 달성하고 프롬프트 아이디어를 메모하세요. 모든 내용은 브라우저에 안전하게 보관됩니다.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Left: Quest List (2 Cols) -->
+          <div class="lg:col-span-2 glass-card rounded-3xl p-6 sm:p-7 space-y-6 border border-white/90">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+                  <i data-lucide="award" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900">Google AI 마스터 퀘스트</h3>
+                  <p class="text-xs text-slate-400">하나씩 클리어하며 전문가로 성장하는 체크리스트</p>
+                </div>
+              </div>
+
+              <!-- Progress Badge -->
+              <span id="quest-count" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-100">
+                0 / 0 완료
+              </span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+              <div id="quest-progress" class="bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Add Quest Form -->
+            <form id="add-quest-form" class="flex gap-2">
+              <input type="text" id="quest-input" placeholder="새로운 학습 목표를 입력하세요..." class="flex-1 px-4 py-2.5 rounded-2xl text-xs sm:text-sm bg-white/90 border border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:border-indigo-400 placeholder:text-slate-400 shadow-xs">
+              <button type="submit" class="btn-gradient px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>추가</span>
+              </button>
+            </form>
+
+            <!-- Quest List Container -->
+            <div id="quest-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+
+            <div class="flex items-center justify-between pt-2 text-xs text-slate-400 border-t border-slate-100">
+              <span>* 완료된 항목을 클릭하여 상태를 변경할 수 있습니다.</span>
+              <button data-action="reset-quests" class="text-slate-500 hover:text-indigo-600 underline">기본 퀘스트 복원</button>
+            </div>
+          </div>
+
+          <!-- Right: Scratchpad (1 Col) -->
+          <div class="glass-card rounded-3xl p-6 space-y-4 border border-white/90 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                  </div>
+                  <h3 class="text-base font-bold text-slate-900">아이디어 스크래치패드</h3>
+                </div>
+                <span id="memo-status" class="text-[11px] text-slate-400">자동 저장됨</span>
+              </div>
+
+              <textarea id="quick-memo" rows="7" placeholder="Google AI API 키 아이디어, 테스트해볼 프롬프트, 참고할 모델 이름을 자유롭게 적어두세요..." class="w-full p-3.5 rounded-2xl text-xs bg-white/90 border border-slate-200/90 focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 placeholder:text-slate-400 resize-none shadow-xs leading-relaxed"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+              <span id="memo-char-count" class="text-[11px] text-slate-400">0자 작성됨</span>
+              <div class="flex items-center gap-2">
+                <button data-action="copy-memo" class="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 transition-colors flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  <span>복사</span>
+                </button>
+                <button data-action="clear-memo" class="text-xs font-medium text-slate-400 hover:text-rose-500 px-2 py-1 transition-colors">
+                  지우기
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-20 border-t border-slate-200/60 bg-white/40 backdrop-blur-sm py-10 text-center text-xs text-slate-500 space-y-3">
+      <div class="flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+        <span class="font-bold text-slate-700">Google AI Learning Hub & Smart Launcher</span>
+        <span class="text-slate-300">•</span>
+        <span>Made with Gemini & Modern Web Tech</span>
+      </div>
+      <p class="max-w-xl mx-auto text-slate-400">
+        Google AI의 첨단 파운데이션 모델과 프롬프트 엔지니어링을 즐겁게 마스터하세요. 
+        언제든 원하는 앱을 추가하여 나만의 생산성 공간으로 확장할 수 있습니다.
+      </p>
+    </footer>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 1: LEARNING TRACK DETAIL MODAL -->
+  <!-- ========================================================================= -->
+  <div id="learning-detail-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-card bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 space-y-6 shadow-2xl border border-white">
+      
+      <div class="flex items-start justify-between border-b border-slate-100 pb-4">
+        <div>
+          <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">트랙 심층 가이드</span>
+          <h3 id="modal-track-title" class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">트랙 제목</h3>
+        </div>
+        <button data-action="close-track-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">개요 소개</h4>
+          <p id="modal-track-intro" class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100"></p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">핵심 역량 포인트</h4>
+          <ul id="modal-track-points" class="space-y-2"></ul>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">실제 활용 코드 스니펫</h4>
+            <button data-action="copy-code" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>코드 복사</span>
+            </button>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-2xl text-xs font-mono overflow-x-auto border border-slate-800"><code id="modal-track-code"></code></pre>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">공식 레퍼런스 & 문서</h4>
+          <div id="modal-track-refs" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 flex justify-end">
+        <button data-action="close-track-modal" class="btn-gradient px-6 py-2.5 rounded-xl text-xs font-semibold">
+          확인 완료
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 2: ADD NEW CUSTOM APP MODAL -->
+  <!-- ========================================================================= -->
+  <div id="add-app-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-card bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-white">
+      
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900">새 맞춤형 앱 추가</h3>
+        </div>
+        <button data-action="close-add-app-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="add-app-form" class="space-y-4">
+        
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700">앱 / 사이트 이름 <span class="text-rose-500">*</span></label>
+          <input type="text" id="new-app-name" required placeholder="예: Google Colab, ChatGPT, 피그마, 넷플릭스" class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700">웹 주소 (URL) <span class="text-rose-500">*</span></label>
+          <input type="text" id="new-app-url" required placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 font-mono">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">대표 이모지</label>
+            <input type="text" id="new-app-emoji" value="🚀" class="w-full px-3.5 py-2 rounded-xl text-center text-lg bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-slate-700">카테고리</label>
+            <select id="new-app-category" class="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+              <option value="study">학습 도구 (AI/코딩)</option>
+              <option value="game">미니 게임</option>
+              <option value="relax">휴식 / 힐링</option>
+              <option value="music">음악 / ASMR</option>
+              <option value="tool">생산성 툴</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700">실행 방식</label>
+          <select id="new-app-mode" class="w-full px-3 py-2 rounded-xl text-xs bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="newtab">새 브라우저 탭으로 열기 (권장)</option>
+            <option value="modal">인앱 팝업 뷰어(iframe)로 열기</option>
+          </select>
+          <span class="text-[10px] text-slate-400 block">* 보안 정책(X-Frame-Options)이 있는 사이트는 새 탭 열기를 권장합니다.</span>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-slate-700">간단한 설명 (선택)</label>
+          <input type="text" id="new-app-desc" placeholder="예: 매일 사용하는 생성형 AI 어시스턴트" class="w-full px-3.5 py-2 rounded-xl text-xs bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <button type="button" data-action="close-add-app-modal" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-100 transition-colors">취소</button>
+          <button type="submit" class="btn-gradient px-5 py-2 rounded-xl text-xs font-semibold">내 앱에 등록하기</button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- MODAL 3: IN-APP BROWSER / IFRAME VIEWER -->
+  <!-- ========================================================================= -->
+  <div id="in-app-viewer-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-md hidden items-center justify-center p-2 sm:p-6">
+    <div class="glass-card bg-slate-900 rounded-3xl w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden shadow-2xl border border-slate-700">
+      
+      <!-- Top Title Bar -->
+      <div class="flex items-center justify-between px-5 py-3.5 bg-slate-800/90 border-b border-slate-700 text-white">
+        <div class="flex items-center gap-2">
+          <span id="in-app-modal-title" class="text-sm font-bold truncate">앱 실행 중</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <a id="in-app-external-link" href="#" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs text-slate-200 flex items-center gap-1 transition-colors" title="새 탭으로 열기">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">새 탭</span>
+          </a>
+          <button data-action="close-in-app-modal" class="w-7 h-7 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white flex items-center justify-center transition-colors">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Iframe Container -->
+      <div class="flex-1 bg-white relative">
+        <iframe id="in-app-frame" src="about:blank" class="w-full h-full border-none" allow="autoplay; encrypted-media; fullscreen" loading="lazy"></iframe>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modular Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/mini-apps.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function toggleMainFontSize() {
+      const isLarge = document.body.classList.toggle('large-text');
+      const btn = document.getElementById('main-font-size-btn');
+      if (btn) btn.innerHTML = isLarge ? '<span>👓 글자 보통</span>' : '<span>🔍 글자 크게</span>';
+      if (window.GoogleAIHub && window.GoogleAIHub.App) {
+        window.GoogleAIHub.App.showToast(isLarge ? '어르신 맞춤 시원한 큰 글씨 모드가 켜졌습니다!' : '글자 크기가 보통으로 변경되었습니다.');
+      }
+    }
+  </script>
+</body>
+</html>
