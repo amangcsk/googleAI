@@ -13,12 +13,10 @@ window.GoogleAIHub = window.GoogleAIHub || {};
 
   class App {
     constructor() {
-      // Storage State
-      this.apps = JSON.parse(localStorage.getItem('googleai_custom_apps')) || DEFAULT_APPS;
-      if (!this.apps.some(a => a.id === 'app-notebooklm')) {
-        const nlmPreset = DEFAULT_APPS.find(a => a.id === 'app-notebooklm');
-        if (nlmPreset) this.apps.unshift(nlmPreset);
-      }
+      // Storage State: Strictly respect user's saved modifications in localStorage
+      const savedApps = localStorage.getItem('googleai_custom_apps');
+      this.apps = savedApps !== null ? JSON.parse(savedApps) : [...DEFAULT_APPS];
+
       this.quests = JSON.parse(localStorage.getItem('googleai_quests')) || DEFAULT_QUESTS;
       this.completedTracks = JSON.parse(localStorage.getItem('googleai_completed_tracks')) || [];
       this.appFilter = 'all';
@@ -919,6 +917,41 @@ export const calculateTotal = (items = []) => {
       localStorage.setItem('googleai_custom_apps', JSON.stringify(this.apps));
     }
 
+    exportApps() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.apps, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `my_google_ai_apps_${new Date().toISOString().slice(0,10)}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      sound.success();
+      this.showToast('내 앱 목록이 안전하게 파일로 저장되었습니다! 💾');
+    }
+
+    importApps(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            this.apps = imported;
+            this.saveApps();
+            this.renderAppStore();
+            sound.fanfare();
+            this.triggerConfetti(true);
+            this.showToast('백업 파일에서 내 앱 목록을 성공적으로 복원했습니다! 🎉');
+          } else {
+            alert('올바른 백업 파일 형식이 아닙니다.');
+          }
+        } catch(err) {
+          alert('파일을 읽는 도중 오류가 발생했습니다.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
     // ==========================================
     // 6. QUESTS & SCRATCHPAD
     // ==========================================
@@ -1168,6 +1201,13 @@ export const calculateTotal = (items = []) => {
           case 'reset-default-apps':
             this.resetDefaultApps();
             break;
+          case 'export-apps':
+            this.exportApps();
+            break;
+          case 'trigger-import-apps':
+            const fileInput = document.getElementById('import-apps-file-input');
+            if (fileInput) fileInput.click();
+            break;
 
           // Quests & Memo
           case 'toggle-quest':
@@ -1228,6 +1268,17 @@ export const calculateTotal = (items = []) => {
               modal.classList.add('hidden');
               modal.classList.remove('flex');
             }
+          }
+        });
+      }
+
+      // Import Apps File Input Listener
+      const importInput = document.getElementById('import-apps-file-input');
+      if (importInput) {
+        importInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) {
+            this.importApps(e.target.files[0]);
+            e.target.value = ''; // Reset input
           }
         });
       }
