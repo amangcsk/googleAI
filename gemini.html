@@ -14,48 +14,10 @@
   <!-- Pretendard Font -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 
-  <style>
-    body {
-      font-family: 'Pretendard', sans-serif;
-      background: radial-gradient(at 0% 0%, rgba(219, 234, 254, 0.8) 0px, transparent 50%),
-                  radial-gradient(at 100% 0%, rgba(243, 232, 255, 0.8) 0px, transparent 50%),
-                  radial-gradient(at 50% 100%, rgba(220, 252, 231, 0.6) 0px, transparent 50%),
-                  #f8fafc;
-      background-attachment: fixed;
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow: 0 10px 30px -5px rgba(66, 133, 244, 0.08);
-      backdrop-filter: blur(14px);
-    }
-    .text-gradient {
-      background: linear-gradient(135deg, #1a73e8 0%, #8b5cf6 50%, #ea4335 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .btn-gradient {
-      background: linear-gradient(135deg, #1a73e8 0%, #6366f1 100%);
-      color: white;
-      box-shadow: 0 4px 14px rgba(66, 133, 244, 0.35);
-      transition: all 0.25s ease;
-    }
-    .btn-gradient:hover {
-      opacity: 0.94;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(66, 133, 244, 0.45);
-    }
-    /* Large Font Accessibility Mode */
-    body.large-text {
-      font-size: 1.15rem;
-    }
-    body.large-text h1 { font-size: 2.75rem; }
-    body.large-text h2 { font-size: 2.25rem; }
-    body.large-text h3 { font-size: 1.5rem; }
-    body.large-text p, body.large-text li { font-size: 1.15rem; line-height: 1.8; }
-  </style>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/nav.js"></script>
 </head>
-<body class="min-h-screen text-slate-800 antialiased selection:bg-blue-500/20">
+<body class="min-h-screen antialiased" data-page="classroom">
 
   <!-- Notification Toast -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-3 px-6 py-4 bg-slate-900/95 text-white rounded-2xl shadow-2xl text-base font-semibold border border-slate-700">
@@ -64,36 +26,32 @@
   </div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 border-b border-slate-200/80">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-      
-      <!-- Back to Main Hub -->
-      <a href="index.html" class="flex items-center gap-3 text-slate-700 hover:text-blue-600 transition-colors group">
-        <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-all shadow-xs">
-          <i data-lucide="arrow-left" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <span class="text-xs font-bold text-slate-400 block">메인 학습관으로</span>
-          <span class="text-base font-extrabold text-slate-900 group-hover:text-blue-600">Google AI Hub 홈</span>
-        </div>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="index.html" class="site-brand">
+        <span class="site-brand__mark" aria-hidden="true">✦</span>
+        <span>Gemini Hub</span>
       </a>
 
-      <!-- Page Title & Accessibility -->
-      <div class="flex items-center gap-3">
-        
-        <!-- Font Size Toggle Button -->
-        <button id="toggle-font-size-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all shadow-xs" title="글자 크기 변경">
-          <i data-lucide="type" class="w-4 h-4 text-blue-600"></i>
-          <span id="font-size-label">글자 크게 보기 🔍</span>
-        </button>
+      <nav class="site-nav" aria-label="사이트 메뉴">
+        <a href="gemini.html" data-nav-page="classroom">처음 배우기</a>
+        <span class="site-nav__split" aria-hidden="true"></span>
+        <a href="index.html#models">모델 비교</a>
+        <a href="index.html#learning">신기능 8선</a>
+        <a href="index.html#lab">연습하기</a>
+        <a href="index.html#relax">쉼터</a>
+        <a href="index.html#appstore">앱 보관함</a>
+        <a href="index.html#dashboard">내 목표·메모</a>
+      </nav>
 
-        <!-- Direct Link to Official Gemini -->
-        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="btn-gradient px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
-          <span>제미나이 바로 열기</span>
-          <i data-lucide="external-link" class="w-4 h-4"></i>
+      <div class="site-tools">
+        <button id="font-toggle" type="button" class="tool-btn" aria-pressed="false" title="글자 크기 바꾸기">
+          <i data-lucide="type" class="w-4 h-4"></i><span data-label>글자 크게</span>
+        </button>
+        <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="tool-btn">
+          <span class="hidden sm:inline">제미나이 열기</span><i data-lucide="external-link" class="w-4 h-4"></i>
         </a>
       </div>
-
     </div>
   </header>
 
@@ -173,6 +131,36 @@
         </div>
 
       </div>
+
+      <!-- 2026 New Gemini Features Quick Highlights -->
+      <div class="glass-card rounded-3xl p-6 sm:p-7 border-2 border-indigo-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span>🚀</span> 2026 최신 제미나이에서 새로워진 핵심 신기능!
+          </h3>
+          <a href="index.html#learning" class="text-xs font-bold text-blue-600 hover:text-blue-700 underline">
+            신기능 8선 자세히 보기
+          </a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
+          <div class="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80 space-y-1">
+            <div class="font-bold text-blue-700">🎙️ Gemini Live 카메라</div>
+            <p class="text-xs text-slate-600 leading-relaxed">사진 찍을 필요 없이 카메라를 비추고 전화하듯 실시간으로 물어봅니다.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80 space-y-1">
+            <div class="font-bold text-rose-600">🎨 Nano Banana 편집</div>
+            <p class="text-xs text-slate-600 leading-relaxed">사진 위 바꾸고 싶은 곳에 손가락으로 동그라미만 그리면 3초 만에 수정됩니다.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80 space-y-1">
+            <div class="font-bold text-amber-600">⚡ Tasks 자동화 (무료)</div>
+            <p class="text-xs text-slate-600 leading-relaxed">"매주 월요일 건강 뉴스 요약해줘"처럼 맡겨두면 알아서 챙겨줍니다.</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-white/90 border border-slate-200/80 space-y-1">
+            <div class="font-bold text-emerald-700">🛡️ 안심 학습 거부</div>
+            <p class="text-xs text-slate-600 leading-relaxed">대화 기록은 편하게 보관하면서도 AI 모델 학습 데이터 사용은 거부할 수 있습니다.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- SECTION 2: HOW TO START (3 SIMPLE STEPS) -->
@@ -191,7 +179,7 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
         
         <div class="p-6 rounded-2xl bg-white/90 border border-slate-200/80 space-y-3 shadow-xs">
-          <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">1단계</span>
+          <span class="inline-flex w-fit h-8 px-3 rounded-full bg-blue-600 text-white items-center font-bold text-sm">1단계</span>
           <h4 class="text-base font-bold text-slate-900">인터넷 창 열기</h4>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
             평소 뉴스 보실 때 쓰는 크롬(Chrome)이나 네이버, 엣지 인터넷 창을 엽니다.
@@ -199,7 +187,7 @@
         </div>
 
         <div class="p-6 rounded-2xl bg-white/90 border border-slate-200/80 space-y-3 shadow-xs">
-          <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">2단계</span>
+          <span class="inline-flex w-fit h-8 px-3 rounded-full bg-blue-600 text-white items-center font-bold text-sm">2단계</span>
           <h4 class="text-base font-bold text-slate-900">주소창에 입력하기</h4>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
             인터넷 주소창에 <code class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-mono font-bold">gemini.google.com</code> 을 입력하거나 아래 버튼을 누릅니다.
@@ -207,7 +195,7 @@
         </div>
 
         <div class="p-6 rounded-2xl bg-white/90 border border-slate-200/80 space-y-3 shadow-xs">
-          <span class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm">3단계</span>
+          <span class="inline-flex w-fit h-8 px-3 rounded-full bg-blue-600 text-white items-center font-bold text-sm">3단계</span>
           <h4 class="text-base font-bold text-slate-900">구글 로그인 누르면 끝!</h4>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
             유튜브 보실 때 쓰는 구글 아이디로 [로그인] 버튼만 누르면 즉시 무료로 대화가 시작됩니다!
@@ -507,34 +495,31 @@
       </div>
     </section>
 
-    <!-- BOTTOM CTA: BACK TO HUB -->
-    <div class="text-center py-6 space-y-4">
-      <a href="index.html" class="inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-base shadow-xl transition-all">
-        <i data-lucide="home" class="w-5 h-5"></i>
-        <span>Google AI Hub 전체 메인 교실로 돌아가기</span>
+    <!-- NEXT STEPS -->
+    <nav class="border-t border-slate-200 pt-8 grid grid-cols-1 sm:grid-cols-2 gap-3" aria-label="다음 단계">
+      <a href="index.html#learning" class="glass-card glass-card-hover rounded-2xl p-5 block">
+        <span class="text-sm text-slate-500">다음 단계</span>
+        <span class="block text-lg font-bold mt-1">신기능 8선 익히기</span>
+        <span class="block text-sm text-slate-600 mt-1">Live, Deep Research, Canvas 사용법</span>
       </a>
-      <p class="text-xs text-slate-400">지루할 땐 메인 교실의 '리프레시 쉼터'에서 미니게임과 멍때리기를 즐겨보세요!</p>
-    </div>
+      <a href="index.html#lab" class="glass-card glass-card-hover rounded-2xl p-5 block">
+        <span class="text-sm text-slate-500">배운 것 확인</span>
+        <span class="block text-lg font-bold mt-1">연습하기와 오늘의 퀴즈</span>
+        <span class="block text-sm text-slate-600 mt-1">예시 질문 실행해 보고 퀴즈 풀기</span>
+      </a>
+    </nav>
 
   </main>
+
+  <button id="to-top" type="button" class="to-top tool-btn" aria-label="맨 위로">
+    <i data-lucide="arrow-up" class="w-4 h-4"></i><span>맨 위로</span>
+  </button>
 
   <script>
     // Lucide Icons Init
     if (window.lucide) {
       window.lucide.createIcons();
     }
-
-    // Font Size Toggle
-    const fontBtn = document.getElementById('toggle-font-size-btn');
-    const fontLabel = document.getElementById('font-size-label');
-    let isLarge = false;
-
-    fontBtn.addEventListener('click', () => {
-      isLarge = !isLarge;
-      document.body.classList.toggle('large-text', isLarge);
-      fontLabel.textContent = isLarge ? '보통 글자로 보기 👓' : '글자 크게 보기 🔍';
-      showToast(isLarge ? '글자 크기가 시원하게 커졌습니다!' : '글자 크기가 원래대로 돌아왔습니다.');
-    });
 
     // Toast Function
     function showToast(msg) {

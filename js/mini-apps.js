@@ -8,7 +8,7 @@
 
 window.GoogleAIHub = window.GoogleAIHub || {};
 
-(function(ns) {
+(function (ns) {
   const sound = ns.Sound;
 
   // =========================================================================
@@ -22,7 +22,7 @@ window.GoogleAIHub = window.GoogleAIHub || {};
       this.isRunning = false;
       this.score = 0;
       this.highScore = parseInt(localStorage.getItem('space_dodge_high') || '0', 10);
-      
+
       this.player = {
         x: 150,
         y: 200,
@@ -30,7 +30,7 @@ window.GoogleAIHub = window.GoogleAIHub || {};
         speed: 5,
         color: '#6366f1'
       };
-      
+
       this.asteroids = [];
       this.particles = [];
       this.spawnTimer = 0;
@@ -54,17 +54,23 @@ window.GoogleAIHub = window.GoogleAIHub || {};
 
       this.canvas.addEventListener('mousemove', (e) => {
         const rect = this.canvas.getBoundingClientRect();
-        this.mousePos.x = e.clientX - rect.left;
-        this.mousePos.y = e.clientY - rect.top;
+        if (rect.width > 0 && rect.height > 0) {
+          const scaleX = this.canvas.width / rect.width;
+          const scaleY = this.canvas.height / rect.height;
+          this.mousePos.x = (e.clientX - rect.left) * scaleX;
+          this.mousePos.y = (e.clientY - rect.top) * scaleY;
+        }
         this.useMouse = true;
       });
 
       this.canvas.addEventListener('touchmove', (e) => {
         e.preventDefault();
         const rect = this.canvas.getBoundingClientRect();
-        if (e.touches[0]) {
-          this.mousePos.x = e.touches[0].clientX - rect.left;
-          this.mousePos.y = e.touches[0].clientY - rect.top;
+        if (e.touches[0] && rect.width > 0 && rect.height > 0) {
+          const scaleX = this.canvas.width / rect.width;
+          const scaleY = this.canvas.height / rect.height;
+          this.mousePos.x = (e.touches[0].clientX - rect.left) * scaleX;
+          this.mousePos.y = (e.touches[0].clientY - rect.top) * scaleY;
           this.useMouse = true;
         }
       }, { passive: false });
@@ -304,19 +310,18 @@ window.GoogleAIHub = window.GoogleAIHub || {};
       this.isRunning = true;
       this.secondsRemaining = 120;
       this.phaseIndex = 0;
-      this.phaseTimer = 4;
-      sound.softBeep();
+      this.phaseTimer = this.phases[0].duration;
 
-      const circle = document.getElementById('zen-circle');
-      const text = document.getElementById('zen-phase-text');
-      const timeDisplay = document.getElementById('zen-time');
       const toggleBtn = document.getElementById('zen-toggle-btn');
       if (toggleBtn) toggleBtn.textContent = '일시 정지 ⏸️';
+
+      this.applyPhase(0);
 
       this.timerId = setInterval(() => {
         this.phaseTimer--;
         this.secondsRemaining--;
 
+        const timeDisplay = document.getElementById('zen-time');
         if (timeDisplay) {
           const m = Math.floor(this.secondsRemaining / 60);
           const s = this.secondsRemaining % 60;
@@ -325,29 +330,39 @@ window.GoogleAIHub = window.GoogleAIHub || {};
 
         if (this.phaseTimer <= 0) {
           this.phaseIndex = (this.phaseIndex + 1) % this.phases.length;
-          const current = this.phases[this.phaseIndex];
-          this.phaseTimer = current.duration;
-
-          if (text) text.textContent = current.name;
-          if (circle) {
-            circle.style.transition = `transform ${current.duration}s cubic-bezier(0.4, 0, 0.2, 1)`;
-            if (current.action === 'expand') {
-              circle.style.transform = 'scale(1.4)';
-              circle.style.background = 'radial-gradient(circle, rgba(99,102,241,0.3) 0%, rgba(56,189,248,0.15) 100%)';
-            } else if (current.action === 'shrink') {
-              circle.style.transform = 'scale(0.85)';
-              circle.style.background = 'radial-gradient(circle, rgba(16,185,129,0.2) 0%, rgba(99,102,241,0.1) 100%)';
-            }
-          }
-          sound.softBeep();
+          this.applyPhase(this.phaseIndex);
         }
 
         if (this.secondsRemaining <= 0) {
           this.stop();
           sound.fanfare();
+          const text = document.getElementById('zen-phase-text');
           if (text) text.textContent = '2분 멍때리기 완료! 맑아진 머리로 다시 시작해보세요 ✨';
         }
       }, 1000);
+    }
+
+    applyPhase(idx) {
+      const current = this.phases[idx];
+      this.phaseTimer = current.duration;
+      const text = document.getElementById('zen-phase-text');
+      const circle = document.getElementById('zen-circle');
+
+      if (text) text.textContent = current.name;
+      if (circle) {
+        circle.style.transition = `transform ${current.duration}s cubic-bezier(0.4, 0, 0.2, 1)`;
+        if (current.action === 'expand') {
+          circle.style.transform = 'scale(1.4)';
+          circle.style.background = 'radial-gradient(circle, rgba(99,102,241,0.3) 0%, rgba(56,189,248,0.15) 100%)';
+        } else if (current.action === 'shrink') {
+          circle.style.transform = 'scale(0.85)';
+          circle.style.background = 'radial-gradient(circle, rgba(16,185,129,0.2) 0%, rgba(99,102,241,0.1) 100%)';
+        } else {
+          circle.style.transform = 'scale(1.1)';
+          circle.style.background = 'radial-gradient(circle, rgba(245,158,11,0.2) 0%, rgba(99,102,241,0.1) 100%)';
+        }
+      }
+      sound.softBeep();
     }
 
     stop() {
@@ -376,10 +391,10 @@ window.GoogleAIHub = window.GoogleAIHub || {};
   class AISpeedTyper {
     constructor() {
       this.words = [
-        'Multimodal', 'Transformer', 'Attention', 'Tokenization', 'Gemini',
-        'Parameter', 'FineTuning', 'Embedding', 'Hallucination', 'Backpropagation',
-        'ZeroShot', 'Prompting', 'Temperature', 'ContextWindow', 'VectorSearch',
-        'Grounding', 'Gemma', 'DeepMind', 'Supervised', 'NeuralNetwork'
+        'GeminiLive', 'DeepResearch', 'DeepThink', 'GeminiOmni', 'NanoBanana',
+        'Canvas', 'ThinkingLevel', 'DailyBrief', 'Workspace', 'Multimodal',
+        'Hydrogen', 'Argon', 'Carbon', 'AudioOverview', 'Prompting',
+        'ContextWindow', 'Grounding', 'Agentic', 'FlashLite', 'GeminiSpark'
       ];
       this.currentIndex = 0;
       this.score = 0;
@@ -491,8 +506,24 @@ window.GoogleAIHub = window.GoogleAIHub || {};
       this.currentMode = mode;
       this.timeLeft = this.modes[mode];
       this.updateDisplay();
+      this.updateModeUI();
       if (this.isRunning) this.pause();
       sound.pop();
+    }
+
+    updateModeUI() {
+      document.querySelectorAll('[data-action="set-pomo-mode"]').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-mode') === this.currentMode;
+        if (isCurrent) {
+          btn.className = 'text-[10px] px-2 py-0.5 rounded-lg bg-rose-500 text-white font-bold shadow-xs';
+        } else {
+          btn.className = 'text-[10px] px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-medium hover:bg-slate-200';
+        }
+      });
+      const subLabel = document.querySelector('#pomo-display + span');
+      if (subLabel) {
+        subLabel.textContent = this.currentMode === 'work' ? '집중 모드 (25분)' : '휴식 모드 (5분)';
+      }
     }
 
     start() {
@@ -511,7 +542,13 @@ window.GoogleAIHub = window.GoogleAIHub || {};
           clearInterval(this.timerId);
           this.isRunning = false;
           sound.fanfare();
-          alert(this.currentMode === 'work' ? '🔔 25분 집중 완료! 5분간 편안하게 쉬어가세요.' : '🔔 5분 휴식 종료! 다시 힘차게 AI 학습을 이어가볼까요?');
+          const toggleBtn = document.getElementById('pomo-toggle-btn');
+          if (toggleBtn) toggleBtn.textContent = '시작하기 ▶️';
+
+          if (window.GoogleAIHub && window.GoogleAIHub.App) {
+            window.GoogleAIHub.App.showToast(this.currentMode === 'work' ? '🔔 25분 집중 완료! 5분간 편안하게 쉬어가세요.' : '🔔 5분 휴식 종료! 다시 힘차게 AI 학습을 이어가볼까요?');
+            window.GoogleAIHub.App.triggerConfetti(false);
+          }
           this.setMode(this.currentMode === 'work' ? 'break' : 'work');
         }
       }, 1000);

@@ -5,24 +5,38 @@
 
 window.GoogleAIHub = window.GoogleAIHub || {};
 
-(function(ns) {
+(function (ns) {
   const { LEARNING_TRACKS, PROMPT_TEMPLATES, AI_QUIZ_DATA, DEFAULT_APPS, APP_PRESETS, DEFAULT_QUESTS } = ns.Data;
   const sound = ns.Sound;
-  const ParticleBackground = ns.Particles;
+  const ParticleBackground = ns.Particles || null;
   const { SpaceDodgeGame, ZenBreather, AISpeedTyper, PomodoroTimer } = ns.MiniApps;
 
   class App {
     constructor() {
       // Storage State: Strictly respect user's saved modifications in localStorage
-      const savedApps = localStorage.getItem('googleai_custom_apps');
-      this.apps = savedApps !== null ? JSON.parse(savedApps) : [...DEFAULT_APPS];
+      const savedApps = localStorage.getItem('gemini_hub_apps_v2');
+      if (savedApps !== null) {
+        try {
+          this.apps = JSON.parse(savedApps);
+          this.apps.forEach(app => {
+            if (app.builtin && (app.id === 'app-quick-draw' || app.id === 'app-2048')) {
+              app.openMode = 'newtab';
+            }
+          });
+        } catch (e) {
+          this.apps = [...DEFAULT_APPS];
+        }
+      } else {
+        this.apps = [...DEFAULT_APPS];
+      }
 
-      this.quests = JSON.parse(localStorage.getItem('googleai_quests')) || DEFAULT_QUESTS;
-      this.completedTracks = JSON.parse(localStorage.getItem('googleai_completed_tracks')) || [];
+      this.quests = JSON.parse(localStorage.getItem('gemini_hub_quests_v2')) || [...DEFAULT_QUESTS];
+      this.completedTracks = JSON.parse(localStorage.getItem('gemini_hub_completed_tracks_v2')) || [];
       this.appFilter = 'all';
       this.currentQuizIndex = 0;
       this.quizScore = 0;
       this.quizAnswered = {};
+      this.initialQuizHTML = null;
 
       // Mini-App Instances
       this.spaceGame = null;
@@ -35,7 +49,8 @@ window.GoogleAIHub = window.GoogleAIHub || {};
 
     init() {
       // 1. Initialize Particles Background
-      this.particles = new ParticleBackground('antigravity-canvas');
+      this.particles = (ParticleBackground && document.getElementById('antigravity-canvas'))
+        ? new ParticleBackground('antigravity-canvas') : null;
 
       // 2. Initialize Theme & Sound Status
       this.initTheme();
@@ -49,6 +64,10 @@ window.GoogleAIHub = window.GoogleAIHub || {};
       this.initPromptLab();
 
       // 5. Initialize Daily Quiz
+      const quizBox = document.getElementById('quiz-box');
+      if (quizBox) {
+        this.initialQuizHTML = quizBox.innerHTML;
+      }
       this.renderQuiz();
 
       // 6. Initialize Mini Apps
@@ -73,10 +92,6 @@ window.GoogleAIHub = window.GoogleAIHub || {};
         window.lucide.createIcons();
       }
 
-      // Welcome Confetti
-      setTimeout(() => {
-        this.triggerConfetti(false);
-      }, 500);
     }
 
     // ==========================================
@@ -142,7 +157,7 @@ window.GoogleAIHub = window.GoogleAIHub || {};
     // THEME & SOUND MANAGEMENT
     // ==========================================
     initTheme() {
-      const savedTheme = localStorage.getItem('googleai_theme') || 'google-clean';
+      const savedTheme = 'google-clean';
       document.body.setAttribute('data-theme', savedTheme);
       this.updateActiveThemeButton(savedTheme);
     }
@@ -151,6 +166,9 @@ window.GoogleAIHub = window.GoogleAIHub || {};
       document.body.setAttribute('data-theme', themeName);
       localStorage.setItem('googleai_theme', themeName);
       this.updateActiveThemeButton(themeName);
+      if (this.particles) {
+        this.particles.setTheme(themeName);
+      }
       sound.pop();
       this.showToast(`테마가 '${themeName}'(으)로 변경되었습니다.`);
     }
@@ -168,6 +186,10 @@ window.GoogleAIHub = window.GoogleAIHub || {};
     toggleSound() {
       const isMuted = sound.toggleMute();
       this.updateSoundButton();
+      if (isMuted) {
+        document.querySelector('[data-action="toggle-ambient-rain"]')?.classList.remove('bg-sky-500', 'text-white');
+        document.querySelector('[data-action="toggle-ambient-synth"]')?.classList.remove('bg-purple-500', 'text-white');
+      }
       this.showToast(isMuted ? '효과음이 꺼졌습니다.' : '효과음이 켜졌습니다! 🔊');
     }
 
@@ -209,8 +231,8 @@ window.GoogleAIHub = window.GoogleAIHub || {};
       container.innerHTML = LEARNING_TRACKS.map(track => {
         const isDone = this.completedTracks.includes(track.id);
         const specialBtn = track.hasSpecialPage ? `
-          <a href="${track.specialPageUrl}" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-md hover:opacity-95 flex items-center justify-center gap-1.5 transition-transform hover:scale-[1.02]">
-            <span>✨ 제미나이 전용 실습 교실 가기</span>
+          <a href="${track.specialPageUrl}" class="w-full py-2.5 px-3 rounded-xl text-sm font-bold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 flex items-center justify-center gap-1.5">
+            <span>처음 배우기 교실로 가기</span>
             <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </a>
         ` : '';
@@ -231,7 +253,7 @@ window.GoogleAIHub = window.GoogleAIHub || {};
               </div>
 
               <div class="flex items-start gap-3.5 mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr ${track.iconBg} text-white flex items-center justify-center shadow-md shadow-indigo-300/30 shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                   <i data-lucide="${track.icon}" class="w-5 h-5"></i>
                 </div>
                 <div>
@@ -293,7 +315,7 @@ window.GoogleAIHub = window.GoogleAIHub || {};
           this.triggerConfetti(true);
         }
       }
-      localStorage.setItem('googleai_completed_tracks', JSON.stringify(this.completedTracks));
+      localStorage.setItem('gemini_hub_completed_tracks_v2', JSON.stringify(this.completedTracks));
       this.renderLearningTracks();
       this.updateLearningProgress();
     }
@@ -323,7 +345,7 @@ window.GoogleAIHub = window.GoogleAIHub || {};
       if (!modal) return;
 
       if (titleEl) titleEl.textContent = track.title;
-      
+
       // Intro with Easy Analogy
       if (descEl) {
         let content = `<p class="mb-2">${track.fullContent.intro}</p>`;
@@ -468,92 +490,124 @@ window.GoogleAIHub = window.GoogleAIHub || {};
         </div>
       `;
 
-      // Realistic response simulation based on context
+      // Realistic response simulation based on Gemini latest features context
       setTimeout(() => {
         let simulatedReply = '';
-        if (userVal.includes('calculateTotal') || userVal.includes('코드')) {
-          simulatedReply = `### 🌟 Google AI 시니어 엔지니어 코드 리뷰 결과
+        if (userVal.includes('Deep Research') || userVal.includes('Gemini 4') || userVal.includes('3.8 Flash') || userVal.includes('심층 보고서')) {
+          simulatedReply = `### 📑 Gemini Deep Research 심층 비교 보고서
 
-**1. 분석된 주요 개선점:**
-- **불변성 및 함수형 프로그래밍 미준수**: \`for\` 루프와 \`total\` 변수 재할당 대신 \`reduce\`를 사용하면 부수 효과(Side-effect) 없는 순수 함수로 작성할 수 있습니다.
-- **예외 처리 & 안전성**: \`items\`가 비어있거나 \`null\`일 때의 방어 로직(\`Array.isArray\`)이 권장됩니다.
-- **기본 세율 처리**: 기본 세율 10%(\`1.1\`)를 매직 넘버 대신 명시적 상수로 분리하는 것이 유지보수에 유리합니다.
+**1. 핵심 모델 라인업 비교 (2026 기준)**
+- **Gemini 4 (Carbon · Argon · Hydrogen 4)**: 고난도 추론, 대형 코드 아키텍처, 사이버 보안 분석, 64K~초대규모 장문 출력 및 자율 작업(Tasks)에 최적화된 프론티어 모델군입니다.
+- **Gemini 3.8 Flash & Live**: 일상 대화·실시간 요약·멀티모달 처리에 특화된 초고속 모델로, 작업 난이도에 맞춰 **Thinking Level(사고 깊이)**을 유연하게 조절합니다.
 
-**2. 모던 ES6+ 리팩토링 제안 코드:**
+**2. 사용자 유형별 최적 신기능 조합 제안**
+- **일반 사용자·학습자**: \`Gemini 3.8 Flash\` + \`Gemini Live (카메라/화면 공유)\` + \`Nano Banana (직관적 이미지 편집)\` + \`Tasks in Gemini (주간 요약 자동화)\`
+- **직장인·연구원**: \`Deep Research (웹 + Drive 교차 분석)\` → \`Canvas (인터랙티브 문서/발표 초안 편집)\` → \`Workspace 통합\`
+- **개발자·엔지니어**: \`Gemini 4 Argon/Carbon\` + \`Deep Think (복잡한 버그·알고리즘 검증)\` + \`AI Studio API (Thinking Level 제어)\`
+
+> **Deep Research 검증 요약:** 총 48개 공식 릴리스 노트 및 기술 문서 교차 검토 완료 · Canvas로 즉시 내보내기 가능`;
+        } else if (userVal.includes('Canvas') || userVal.includes('Nano Banana') || userVal.includes('설명서') || userVal.includes('부모님')) {
+          simulatedReply = `### 🎨 Gemini Canvas 공동 작업 초안: 부모님용 1장 가이드
+
+**[제목] 손가락 하나로 쓰는 마법 같은 제미나이 신기능 2가지**
+
+**① Gemini Live 카메라로 물어보기 (글자 칠 필요 없어요!)**
+1. 제미나이 앱 오른쪽 아래 **파형(Live) 버튼**을 톡 누릅니다.
+2. **카메라 모양**을 켜고 궁금한 꽃, 약봉지, 세탁기 버튼을 비춥니다.
+3. 전화하듯 *"이 버튼은 무슨 기능이야?"*라고 편하게 물어보세요!
+
+**② Nano Banana로 사진 3초 만에 고치기**
+1. 제미나이에 사진을 올린 뒤, 바꾸고 싶은 곳에 **손가락으로 동그라미**를 그립니다.
+2. *"이 배경을 화사한 벚꽃길로 바꿔줘"*라고 말하면 끝!
+
+**📝 함께 풀어보는 초간단 OX 퀴즈**
+- **Q1.** Gemini Live는 말을 끊고 중간에 다시 질문해도 알아듣는다. (**정답: O**)
+- **Q2.** Nano Banana는 복잡한 영어를 외워야만 사진을 고칠 수 있다. (**정답: X** - 동그라미만 그리면 됩니다!)
+- **Q3.** 제미나이 대화 기록을 남겨도 AI 학습 제외(Opt-out)를 설정할 수 있다. (**정답: O**)
+
+> **Canvas 편집 팁:** 위 문서를 드래그해 [더 짧은 버전] 또는 [큰 글씨 카드뉴스]로 즉시 변환할 수 있습니다.`;
+        } else if (userVal.includes('Tasks') || userVal.includes('자동화') || userVal.includes('캘린더') || userVal.includes('일요일')) {
+          simulatedReply = `### 🚀 Tasks in Gemini 자동화 워크플로우 설계 (Hydrogen 4)
+
+**[작업 이름]** 매주 일요일 주간 IT 브리핑 & 다음 주 일정 체크리스트
+
+**1단계: 예약 트리거 (Schedule Trigger)**
+- 매주 일요일 오후 8:00 (KST) 자동 백그라운드 실행
+
+**2단계: 정보 수집 및 교차 분석**
+- **웹 리서치**: 지난 7일간 발표된 공식 Google Gemini 및 핵심 AI 신기능 소식 중 실무 영향도가 높은 3건 선별
+- **Workspace 연동**: \`@Google Calendar\`에서 다가오는 월~금 주요 미팅·약속·마감일 조회
+
+**3단계: 결과물 생성 & 알림 발송**
+- 핵심 뉴스 3줄 요약 + 다음 주 요일별 준비물 체크리스트를 스마트폰 푸시 알림과 **Daily Brief** 카드로 전달
+
+**4단계: 안전 가드레일 (Human-in-the-loop)**
+- 일정 변경이나 외부 메일 발송이 필요한 항목은 자동 실행하지 않고 **사용자 1-탭 승인 버튼**으로 최종 확인 요청
+
+> **상태:** Tasks in Gemini 무료 티어(한국 지원)에서 즉시 활성화 가능한 표준 워크플로우입니다.`;
+        } else if (userVal.includes('Deep Think') || userVal.includes('다중 가설') || userVal.includes('주간 보고서') || userVal.includes('검증')) {
+          simulatedReply = `### 🧠 Gemini Deep Think 다중 가설 검증 리포트
+
+**[목표]** 하루 30분 투자로 주간 보고서 작성 시간 50% 단축 전략 검증
+
+**🔍 병렬 가설 탐색 (3가지 시나리오 비교)**
+- **가설 A (단순 텍스트 복사·요약)**: 진입 장벽은 낮으나, 매주 프롬프트를 새로 써야 하고 톤앤매너가 들쑥날쑥함. *(예상 단축률: 20%)*
+- **가설 B (완전 자동화 스크립트 구축)**: 장기 효율은 높으나 초기 설정에 며칠이 걸려 하루 30분 조건에서 중도 포기 위험 높음. *(실패 위험: 높음)*
+- **가설 C (Workspace 연동 + 전용 Gem + Canvas 템플릿)**: \`@Drive/@Gmail\`에서 주간 활동 수집 → 사내 보고서 양식을 학습시킨 **전용 Gem**으로 초안 작성 → **Canvas**에서 5분 최종 다듬기. *(예상 단축률: 55~65%, 실패 위험: 매우 낮음)*
+
+**✅ 최종 검증 결론: 가설 C 채택 (3일 실행 로드맵)**
+1. **1일차 (30분)**: 기존 우수 주간 보고서 2건을 첨부해 나만의 '주간 보고서 Gem' 생성
+2. **2일차 (30분)**: Gemini 설정에서 Workspace(Drive·Gmail) 연동 및 학습 제외(Opt-out) 확인
+3. **3일차 (30분)**: 금주 메일·문서 기반 자동 초안 생성 후 Canvas에서 핵심 수치만 검수 완료
+
+> **Deep Think 추론 요약:** 3개 가설 교차 검증 완료 · 리스크 최소화 & 즉각 효과 극대화 경로 도출`;
+        } else if (userVal.includes('calculateTotal') || userVal.includes('코드')) {
+          simulatedReply = `### 💻 Gemini 4 Argon 시니어 코드 리뷰 결과
+
+**1. 주요 개선 포인트**
+- 불변성 유지를 위해 \`reduce\` 기반 순수 함수로 리팩토링 권장
+- 입력 배열 유효성(\`Array.isArray\`) 및 비정상 가격 방어 로직 추가
+- 기본 세율 상수(\`DEFAULT_TAX_RATE\`) 분리로 가독성 및 유지보수성 강화
+
 \`\`\`javascript
-/**
- * 장바구니 아이템의 총 결제 금액을 계산합니다.
- * @param {Array<{price: number, taxRate?: number}>} items
- * @returns {number} 총 금액
- */
 const DEFAULT_TAX_RATE = 1.1;
 
 export const calculateTotal = (items = []) => {
   if (!Array.isArray(items)) return 0;
-
   return items.reduce((acc, item) => {
     if (!item || item.price <= 0) return acc;
-    const taxRate = item.taxRate ?? DEFAULT_TAX_RATE;
-    return acc + (item.price * taxRate);
+    return acc + item.price * (item.taxRate ?? DEFAULT_TAX_RATE);
   }, 0);
 };
 \`\`\`
-> **Gemini 추론 소요 시간:** 280ms (Flash 초저지연 모드)`;
-        } else if (userVal.includes('Gemini 2.0') || userVal.includes('혁신')) {
-          simulatedReply = `### 🚀 Google Gemini 2.0 핵심 혁신 3가지
-
-1. **실시간 멀티모달 오디오 & 비디오 스트리밍 대화**:
-   - 지연 시간 없는(sub-second) 자연스러운 실시간 음성/화상 양방향 대화 지원 (Project Astra 기술 탑재)
-2. **에이전틱(Agentic) 자율 도구 실행 및 코드 인터프리터**:
-   - 단순 텍스트 생성을 넘어 웹 브라우징, 컴퓨터 화면 제어, 다단계 자율 작업 수행
-3. **Gemini Flash 2.0의 혁신적 가성비**:
-   - 1.5 Pro 수준의 높은 벤치마크 지능을 유지하면서 3배 빠른 처리 속도와 파격적인 저렴한 토큰 비용 달성
-
-> **Grounding 출처:** Google DeepMind / Google I/O 공식 발표 세션`;
-        } else if (userVal.includes('JSON')) {
-          simulatedReply = `\`\`\`json
-[
-  {
-    "name": "네이버 (NAVER)",
-    "ai_service": "하이퍼클로바X (HyperCLOVA X)",
-    "established_year": 1999
-  }
-]
-\`\`\``;
-        } else if (userVal.includes('팟캐스트') || userVal.includes('NotebookLM')) {
-          simulatedReply = `### 🎙️ NotebookLM Audio Overview: AI 팟캐스트 스크립트
-
-**[시그널 음악: 통통 튀는 경쾌한 로파이 인트로 (3초)]**
-
-**진행자 A (차분하고 호기심 많은 톤):**  
-"여러분, 안녕하세요! 오늘 딥다이브 토크에서는 요즘 개발자 커뮤니티를 완전히 뒤흔들고 있는 구글의 'Gemini 2.0'과 'Antigravity(AGY)'에 대해 이야기해 보려고 합니다. B님, 사실 개발자들 예전에는 하루 종일 오타 잡고 환경설정 하느라 밤샜잖아요?"
-
-**진행자 B (열정적이고 유쾌한 톤):**  
-"아, 말도 마세요! 패키지 버전 충돌 한 번 나면 주말이 통째로 날아갔죠. 그런데 이번에 나온 Antigravity를 보면... 이건 단순한 자동 완성이 아니라, 옆자리에 24시간 안 지치는 천재 시니어 개발자가 딱 붙어서 '이 버그는 내가 백그라운드에서 고쳐둘 테니 넌 설계에 집중해!'라고 말해주는 느낌이에요!"
-
-**진행자 A:**  
-"맞아요! 특히 200만 토큰의 초장문맥을 가진 Gemini와 결합되니까, 몇 년 치 레거시 코드베이스를 통째로 던져줘도 1초 만에 전체 구조를 파악하고 리팩토링 계획을 세우더라고요."
-
-**진행자 B:**  
-"결국 인간 개발자는 '아이디어와 창의적 방향'을 제시하고, 복잡하고 지루한 구현의 무게감은 AI가 무중력(Antigravity)으로 띄워주는 시대가 열린 거죠! 자, 그럼 세부 아키텍처를 하나씩 뜯어볼까요?"
-
-> **Grounding 출처:** Google DeepMind Research & NotebookLM Audio Engine`;
+> **Gemini 4 Argon 코드 분석 완료**`;
         } else {
-          simulatedReply = `### 💡 Google Gemini 맞춤형 답변
+          simulatedReply = `### ✨ Google Gemini 최신 모델 맞춤형 응답
 
-제공해주신 시스템 인스트럭션에 맞춰 분석한 결과입니다:
+**입력하신 질문:** "${this.escapeHTML(userVal)}"
 
-> **"트랜스포머의 어텐션(Attention) 메커니즘"**은 쉽게 말해 **'문맥 돋보기'**입니다!
-> 
-> 예를 들어 *"사과를 먹었다"*와 *"사과를 했다"*라는 문장이 있을 때, 
-> 우리 뇌는 '사과'라는 단어를 볼 때 뒤에 오는 '먹었다(과일)'와 '했다(미안함)'를 돋보기로 함께 살피며 진짜 뜻을 알아차리죠!
-> 
-> 트랜스포머 모델도 마찬가지로 모든 단어들 사이의 '친밀도 점수'를 계산해서, 지금 단어와 가장 중요한 짝꿍 단어에 시선(Attention)을 집중시키는 마법 같은 알고리즘이랍니다! 🍎🔍`;
+설정하신 System Instruction과 Temperature 값을 반영하여 분석한 결과입니다:
+
+1. **핵심 요약**: 요청하신 주제에 대해 가장 최신 맥락을 반영하여 명확하고 실용적인 답변을 정리했습니다.
+2. **추천 Gemini 신기능 연계**: 더 깊은 자료 조사가 필요하면 **Deep Research**, 결과물을 직접 다듬으려면 **Canvas**, 반복 실행이 필요하면 **Tasks in Gemini**를 함께 활용해 보세요.
+3. **다음 단계**: 원하는 형식(표, 체크리스트, 이메일 초안, 코드 등)을 추가로 지정해 주시면 즉시 맞춰서 재구성해 드립니다.
+
+> **엔진:** Google Gemini 3.8 Flash / Thinking Level: Balanced`;
         }
 
+        // Clean lightweight Markdown-to-HTML formatting
+        const formattedHtml = simulatedReply
+          .replace(/```(javascript|json)?\n?([\s\S]*?)```/g, '<pre class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-xs font-mono overflow-x-auto my-2"><code>$2</code></pre>')
+          .replace(/^### (.*)$/gm, '<h4 class="text-sm font-extrabold text-indigo-700 mt-1 mb-2">$1</h4>')
+          .replace(/^> (.*)$/gm, '<div class="mt-3 p-2.5 rounded-xl bg-blue-50/80 border-l-4 border-blue-500 text-[11px] text-slate-600">$1</div>')
+          .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>')
+          .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 text-indigo-700 font-mono text-[11px]">$1</code>')
+          .replace(/\n\n/g, '<div class="h-2"></div>')
+          .replace(/\n/g, '<br>');
+
         outputContainer.innerHTML = `
-          <div class="prose prose-sm max-w-none text-slate-800 space-y-3 leading-relaxed">
-            ${simulatedReply.replace(/```(javascript|json)?([\s\S]*?)```/g, '<pre class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-xs font-mono overflow-x-auto my-2"><code>$2</code></pre>').replace(/\n\n/g, '<p></p>')}
+          <div class="max-w-none text-slate-800 space-y-1 leading-relaxed">
+            ${formattedHtml}
           </div>
         `;
 
@@ -673,8 +727,13 @@ export const calculateTotal = (items = []) => {
       this.currentQuizIndex = 0;
       this.quizScore = 0;
       this.quizAnswered = {};
+      const container = document.getElementById('quiz-box');
+      if (container && this.initialQuizHTML) {
+        container.innerHTML = this.initialQuizHTML;
+        if (window.lucide) window.lucide.createIcons();
+      }
       sound.pop();
-      location.reload(); // Quick reset
+      this.renderQuiz();
     }
 
     // ==========================================
@@ -705,6 +764,7 @@ export const calculateTotal = (items = []) => {
 
       const filtered = this.apps.filter(app => {
         if (this.appFilter === 'all') return true;
+        if (this.appFilter === 'relax') return app.category === 'relax' || app.category === 'music';
         return app.category === this.appFilter;
       });
 
@@ -747,7 +807,7 @@ export const calculateTotal = (items = []) => {
               </div>
 
               <div class="flex items-center gap-3 mb-2.5">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500/10 to-sky-500/10 border border-indigo-100 text-xl flex items-center justify-center shadow-xs">
+                <div class="w-10 h-10 rounded-2xl bg-slate-100 text-xl flex items-center justify-center">
                   ${app.emoji || '🚀'}
                 </div>
                 <div>
@@ -914,14 +974,14 @@ export const calculateTotal = (items = []) => {
     }
 
     saveApps() {
-      localStorage.setItem('googleai_custom_apps', JSON.stringify(this.apps));
+      localStorage.setItem('gemini_hub_apps_v2', JSON.stringify(this.apps));
     }
 
     exportApps() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(this.apps, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `my_google_ai_apps_${new Date().toISOString().slice(0,10)}.json`);
+      downloadAnchor.setAttribute("download", `my_gemini_hub_apps_${new Date().toISOString().slice(0, 10)}.json`);
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
@@ -945,7 +1005,7 @@ export const calculateTotal = (items = []) => {
           } else {
             alert('올바른 백업 파일 형식이 아닙니다.');
           }
-        } catch(err) {
+        } catch (err) {
           alert('파일을 읽는 도중 오류가 발생했습니다.');
         }
       };
@@ -1040,7 +1100,7 @@ export const calculateTotal = (items = []) => {
     }
 
     saveQuests() {
-      localStorage.setItem('googleai_quests', JSON.stringify(this.quests));
+      localStorage.setItem('gemini_hub_quests_v2', JSON.stringify(this.quests));
     }
 
     initMemo() {
